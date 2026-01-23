@@ -35,28 +35,70 @@ class IPDisplayApp:
     def __init__(self, root):
         self.root = root
         self.root.title("Adresses IP Locales")
-        self.root.geometry("500x400")
+        self.root.geometry("650x550")
         self.root.resizable(True, True)
+
+        # Configuration des couleurs
+        self.bg_color = "#FFFFFF"
+        self.header_bg = "#4A90E2"
+        self.header_fg = "#FFFFFF"
+        self.button_bg = "#5CA3F5"
+        self.button_hover = "#4A90E2"
+
+        # Configurer le fond de la fenêtre
+        self.root.configure(bg=self.bg_color)
 
         # Configuration du style
         style = ttk.Style()
         style.theme_use('clam')
 
+        # Style pour le frame principal
+        style.configure('Main.TFrame', background=self.bg_color)
+
+        # Style pour les labels
+        style.configure('Title.TLabel',
+                       background=self.header_bg,
+                       foreground=self.header_fg,
+                       font=('Segoe UI', 18, 'bold'),
+                       padding=15)
+        style.configure('Info.TLabel',
+                       background=self.bg_color,
+                       foreground="#666666",
+                       font=('Segoe UI', 9))
+
+        # Style pour le Treeview
+        style.configure('Custom.Treeview',
+                       background='white',
+                       foreground='black',
+                       fieldbackground='white',
+                       font=('Segoe UI', 10))
+        style.configure('Custom.Treeview.Heading',
+                       background='#E8F4FD',
+                       foreground='#2C5F8D',
+                       font=('Segoe UI', 10, 'bold'),
+                       padding=8)
+        style.map('Custom.Treeview',
+                 background=[('selected', '#D0E8F7')])
+
         # Frame principal
-        main_frame = ttk.Frame(root, padding="10")
+        main_frame = ttk.Frame(root, padding="0", style='Main.TFrame')
         main_frame.grid(row=0, column=0, sticky=(tk.W, tk.E, tk.N, tk.S))
 
-        # Titre
-        title_label = ttk.Label(
+        # En-tête avec titre
+        header_frame = ttk.Label(
             main_frame,
             text="Adresses IP Locales",
-            font=('Arial', 16, 'bold')
+            style='Title.TLabel'
         )
-        title_label.grid(row=0, column=0, columnspan=2, pady=(0, 10))
+        header_frame.grid(row=0, column=0, columnspan=2, sticky=(tk.W, tk.E), pady=(0, 0))
+
+        # Frame pour le contenu avec padding
+        content_frame = ttk.Frame(main_frame, style='Main.TFrame', padding="20")
+        content_frame.grid(row=1, column=0, columnspan=2, sticky=(tk.W, tk.E, tk.N, tk.S))
 
         # Frame pour le tableau
-        tree_frame = ttk.Frame(main_frame)
-        tree_frame.grid(row=1, column=0, columnspan=2, sticky=(tk.W, tk.E, tk.N, tk.S))
+        tree_frame = tk.Frame(content_frame, bg=self.bg_color)
+        tree_frame.pack(fill=tk.BOTH, expand=True)
 
         # Scrollbar
         scrollbar = ttk.Scrollbar(tree_frame)
@@ -68,54 +110,71 @@ class IPDisplayApp:
             columns=('Interface', 'Adresse IP'),
             show='headings',
             yscrollcommand=scrollbar.set,
-            height=12
+            height=12,
+            style='Custom.Treeview'
         )
-        self.tree.heading('Interface', text='Interface')
+        self.tree.heading('Interface', text='Interface Réseau')
         self.tree.heading('Adresse IP', text='Adresse IP')
-        self.tree.column('Interface', width=200)
-        self.tree.column('Adresse IP', width=250)
+        self.tree.column('Interface', width=250)
+        self.tree.column('Adresse IP', width=300)
         self.tree.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
         scrollbar.config(command=self.tree.yview)
 
         # Label pour le dernier rafraîchissement
         self.refresh_label = ttk.Label(
-            main_frame,
+            content_frame,
             text="",
-            font=('Arial', 9)
+            style='Info.TLabel'
         )
-        self.refresh_label.grid(row=2, column=0, columnspan=2, pady=(10, 5))
+        self.refresh_label.pack(pady=(15, 10))
 
-        # Boutons
-        button_frame = ttk.Frame(main_frame)
-        button_frame.grid(row=3, column=0, columnspan=2, pady=(5, 0))
+        # Boutons (utilisation de tk.Button au lieu de ttk.Button pour meilleure compatibilité)
+        button_frame = tk.Frame(content_frame, bg=self.bg_color)
+        button_frame.pack(pady=(5, 0))
 
-        self.refresh_button = ttk.Button(
+        button_style = {
+            'font': ('Segoe UI', 11),
+            'bg': '#5CA3F5',
+            'fg': 'white',
+            'activebackground': '#4A90E2',
+            'activeforeground': 'white',
+            'relief': tk.RAISED,
+            'cursor': 'hand2',
+            'borderwidth': 1,
+            'highlightthickness': 0
+        }
+
+        self.refresh_button = tk.Button(
             button_frame,
             text="Actualiser",
-            command=self.refresh_ips
+            command=self.refresh_ips,
+            **button_style
         )
-        self.refresh_button.pack(side=tk.LEFT, padx=5)
+        self.refresh_button.pack(side=tk.LEFT, padx=5, pady=5, ipady=10, ipadx=15)
 
-        self.copy_button = ttk.Button(
+        self.copy_button = tk.Button(
             button_frame,
             text="Copier sélection",
-            command=self.copy_selection
+            command=self.copy_selection,
+            **button_style
         )
-        self.copy_button.pack(side=tk.LEFT, padx=5)
+        self.copy_button.pack(side=tk.LEFT, padx=5, pady=5, ipady=10, ipadx=15)
 
-        self.copy_all_button = ttk.Button(
+        self.copy_all_button = tk.Button(
             button_frame,
             text="Copier tout",
-            command=self.copy_all
+            command=self.copy_all,
+            **button_style
         )
-        self.copy_all_button.pack(side=tk.LEFT, padx=5)
+        self.copy_all_button.pack(side=tk.LEFT, padx=5, pady=5, ipady=10, ipadx=15)
 
-        self.quit_button = ttk.Button(
+        self.quit_button = tk.Button(
             button_frame,
             text="Quitter",
-            command=self.root.quit
+            command=self.root.quit,
+            **button_style
         )
-        self.quit_button.pack(side=tk.LEFT, padx=5)
+        self.quit_button.pack(side=tk.LEFT, padx=5, pady=5, ipady=10, ipadx=15)
 
         # Configuration de la grille pour redimensionnement
         root.columnconfigure(0, weight=1)
@@ -162,9 +221,9 @@ class IPDisplayApp:
             self.root.clipboard_append(text_to_copy)
 
             # Feedback visuel
-            original_text = self.copy_button.config('text')[-1]
+            original_text = self.copy_button['text']
             count = len(selection)
-            self.copy_button.config(text=f"✓ {count} copié{'s' if count > 1 else ''} !")
+            self.copy_button['text'] = f"Copie! ({count})"
             self.root.after(1500, lambda: self.copy_button.config(text=original_text))
 
     def copy_all(self):
@@ -181,9 +240,9 @@ class IPDisplayApp:
             self.root.clipboard_append(text_to_copy)
 
             # Feedback visuel
-            original_text = self.copy_all_button.config('text')[-1]
+            original_text = self.copy_all_button['text']
             count = len(lines)
-            self.copy_all_button.config(text=f"✓ {count} copiées !")
+            self.copy_all_button['text'] = f"Copie! ({count})"
             self.root.after(1500, lambda: self.copy_all_button.config(text=original_text))
 
     def start_auto_refresh(self):
